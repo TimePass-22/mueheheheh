@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Love Quest</title>
+<script>
+// ===== EDIT HERE (first answer in each quiz row is the correct one) =====
+const DETAILS={herName:"Sejal",song:"1.mp3",
+quiz:[["Where did it all begin?","A Free Fire friend request","Karan Johar's show","Lobby"],
+["Who proposed?","Seju","Hitu","Santa"],
+["Who was too shy to say it?","Hitu","Seju","Nobody"],
+["When did we become a Dynamic Duo?","6 October 2025","14 February 2026","29 Feb 2025"],
+["Which day made us official?","25 December 2026","31 December 2026","6 October 2026"],
+["What is your favourite colour?","Blue","Orange","Brown"],
+["After all our arguments, we…","Stayed","Left","Blocked each other"],
+["What fills our late nights?","Yapping about everything","Total silence","Homework only"]],
+pairs:[["Free Fire","Where it began"],["6 Oct","Dynamic Duo"],["25 Dec","Santa’s best gift"],["Blue","Your colour"],["Jennie","Your songs"],["Late night","Endless yap"]],
+pickup:["Are you my Dynamic Duo? Because solo feels wrong now.","I’d drop my best loot just to keep you in my squad.","You must be the safe zone, because I keep running to you.","Santa can stop now. He already peaked with you.","Are you a lawyer? Because you've got me pleading guilty to falling for you.","Are you a magician? Because whenever you're around, everyone else disappears.","Are you a Wi-Fi signal? Because I'm feeling a strong connection.","Are you a time traveler? Because I see you in my future.","Are you a camera? Because every time I look at you, I smile.","Are you a bank loan? Because you have my interest.","Are you a dictionary? Because you add meaning to my life.","I don't know much about law, but I'm pretty sure there's no defence against falling for you.","Are you a parking ticket? Because you've got 'Fine' written all over you.","Are you a campfire? Because you're hot and I want s'more.","Are you a star? Because your beauty lights up the night.","Are you a keyboard? Because you're just my type.","Are you a snowstorm? Because you're making my heart race.","Are you a puzzle? Because I can't figure out how to live without you.","Your voice is my favourite sound, and your laughter is my favourite melody."],
+complaints:["Too cute. Impossible to concentrate.","Yaps so well that I lose track of time.","Overthinks, when she is doing better than she thinks.","Became my favourite person without asking."],
+bucket:["A random call with no reason","One spontaneous plan","Laugh until we forget why","Hear all your dreams","A lazy day of pure yapping"],
+coupon:"One long vn or text, I listen/I read, and I stay awake for you. No matter how long it takes, I will always be there for you."};
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0f3d32;color:#f1fff8;font:16px/1.5 system-ui,sans-serif}
+main{height:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;padding:8px 14px 12px;perspective:900px}
+header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+button{font:inherit;min-height:48px;min-width:48px;padding:8px 14px;border:0;border-radius:14px;background:#ff7a66;color:#2b0d08;font-weight:700;box-shadow:0 6px 0 #a93f30;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #a93f30}
+#map{height:74px;flex:none;display:grid;grid-template-columns:repeat(9,1fr);gap:4px;align-items:center;transform:rotateX(52deg);transform-style:preserve-3d;position:relative}
+#map i{height:42px;border-radius:6px;background:#1f6350;box-shadow:0 8px 0 #082a21}
+#map i.done{background:#8fe0bd}
+#token{position:absolute;left:0;top:-8px;width:11.11%;text-align:center;font-size:28px;transform:rotateX(-52deg);transition:left .7s cubic-bezier(.3,1.8,.5,1)}
+#stage{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;text-align:center;padding:6px 2px;animation:enter .7s}
+@keyframes enter{from{transform:rotateY(70deg) translateZ(-300px);opacity:0}}
+h1{font-size:30px;color:#ff9b8a;margin:10px 0}h2{font-size:22px;color:#ff9b8a;margin-bottom:8px}p{margin:10px 0}
+.opt{display:block;width:100%;margin:12px 0}
+.cube{width:120px;height:120px;margin:50px auto;position:relative;transform-style:preserve-3d;animation:spin 8s linear infinite}
+.cube i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;font-style:normal;background:#ff7a66dd;border:4px solid #ffd2a8}
+@keyframes spin{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+#field{position:relative;height:330px;perspective:500px;overflow:hidden;touch-action:none;border-radius:16px;background:linear-gradient(#08261e,#1f6350)}
+#field b{position:absolute;left:0;top:0;font-size:34px;margin-left:-20px;color:#ff7a66}
+#basket{position:absolute;bottom:4px;margin-left:-34px;font-size:56px;left:50%}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{height:88px;padding:0;background:none;box-shadow:none;perspective:600px}
+.card span{display:block;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s}
+.card.up span{transform:rotateY(180deg)}
+.card i,.card em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:12px;backface-visibility:hidden;font-style:normal;background:#ff7a66;padding:4px;font-size:16px;line-height:1.25}
+.card em{background:#f1fff8;color:#0f3d32;transform:rotateY(180deg)}
+.card.won em{background:#8fe0bd}
+.drum{height:170px;display:flex;align-items:center;justify-content:center;background:#f1fff8;color:#0f3d32;border-radius:16px;padding:16px;font-size:20px;margin-bottom:20px}
+.roll{animation:roll .7s}@keyframes roll{from{transform:rotateX(720deg)}}
+.form{position:relative;width:100%;margin:10px 0;background:#fff8e8;color:#2b0d08;box-shadow:0 6px 0 #b9ad8c;font-weight:400;text-align:left;padding-right:92px;min-height:66px}
+.form.ok:after{content:"STILL LOVE HER";position:absolute;right:6px;top:14px;width:80px;font:700 16px/1.1 system-ui;color:#c0392b;border:3px solid;border-radius:6px;transform:rotate(-12deg);animation:stamp .4s}
+@keyframes stamp{from{transform:translateZ(300px) rotate(30deg);opacity:0}}
+#bag{font-size:90px;transition:transform .3s}
+.fly{animation:fly .6s forwards}@keyframes fly{to{transform:translateY(220px) rotateX(360deg) scale(0);opacity:0}}
+#tilt{position:relative;height:220px;margin:16px 0;border-radius:18px;background:#fff8e8;color:#2b0d08;border:4px dashed #ff7a66;display:flex;align-items:center;justify-content:center;padding:22px;font-size:20px;transition:transform .15s}
+#tilt canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;touch-action:none;transition:opacity .8s}
+
+#world{position:relative;height:230px;perspective:700px;overflow:hidden;border-radius:16px;background:linear-gradient(#9fd8ff,#dff3ff 55%,#1f6350 55%)}
+#land,.man,.man div{position:absolute;transform-style:preserve-3d}
+#land{left:50%;top:165px;transform:rotateX(-20deg)}
+#floor{position:absolute;width:300px;height:220px;left:-150px;top:-110px;transform:rotateX(90deg);background:repeating-conic-gradient(#4caf7d 0 25%,#43a070 0 50%) 0 0/50px 50px}
+.man{transition:transform .25s}
+.man i,.man em{position:absolute;backface-visibility:hidden}
+.man em{font:700 16px/1 system-ui;color:#222;white-space:nowrap;text-align:center;font-style:normal;padding-top:6px;transform-style:preserve-3d}
+.walk .limb{animation:swing .25s 2 alternate}.walk .limb.b{animation-direction:alternate-reverse}
+@keyframes swing{from{transform:rotateX(-35deg)}to{transform:rotateX(35deg)}}
+.hop{animation:hop .5s 6 alternate}@keyframes hop{to{margin-top:-30px}}
+.pad{display:flex;justify-content:center;gap:10px;margin:14px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main><header><span id="count">Love Quest</span><button id="music">Play</button></header>
+<div id="map"></div><div id="stage"></div></main>
+<audio id="song" loop preload="none"></audio>
+<script>
+const $=s=>document.querySelector(s),D=DETAILS,stage=$("#stage"),song=$("#song"),mb=$("#music");
+const el=(tag,props={},parent=stage)=>parent.appendChild(Object.assign(document.createElement(tag),props));
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+song.src=D.song;
+const none=()=>{mb.textContent="No song";mb.disabled=true};
+const play=()=>song.play().catch(e=>{if(e.name==="NotSupportedError")none()});
+song.onplay=()=>mb.textContent="Pause";song.onpause=()=>{if(!song.error)mb.textContent="Play"};song.onerror=none;
+mb.onclick=()=>song.paused?play():song.pause();
+for(let i=0;i<9;i++)el("i",{},$("#map"));
+el("div",{id:"token",textContent:"🧍‍♀️"},$("#map"));
+let now=0,run=0;
+function go(n){
+  now=n;run++;stage.textContent="";stage.style.animation="none";void stage.offsetWidth;stage.style.animation="";stage.scrollTop=0;
+  $("#token").style.left=n*11.11+"%";
+  [...document.querySelectorAll("#map i")].forEach((t,i)=>t.className=i<n?"done":"");
+  $("#count").textContent=n?"Level "+(n+1)+" of 9":"Love Quest";
+  screens[n]();
+}
+const next=(label="Next level")=>el("button",{textContent:label,className:"opt",onclick:()=>go(now+1)});
+const cube=face=>{const c=el("div",{className:"cube"});["rotateY(0deg)","rotateY(90deg)","rotateY(180deg)","rotateY(-90deg)","rotateX(90deg)","rotateX(-90deg)"].forEach(r=>{el("i",{textContent:face},c).style.transform=r+" translateZ(60px)"});return c};
+const title=(h,p)=>{el("h2",{textContent:h});el("p",{textContent:p})};
+
+
+// blocky 3D characters made from six-sided boxes
+function box(parent,w,h,d,x,y,color,face){
+  const b=el("div",{},parent);b.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform-origin:50% 0`;
+  [[w,h,`translateZ(${d/2}px)`,1],[w,h,`rotateY(180deg) translateZ(${d/2}px)`,.7],[d,h,`rotateY(90deg) translateZ(${w/2}px)`,.8],[d,h,`rotateY(-90deg) translateZ(${w/2}px)`,.8],[w,d,`rotateX(90deg)`,1.2]].forEach(([a,c,t,l],i)=>{
+    const s=el(i||!face?"i":"em",{textContent:i?"":face||""},b);s.style.cssText=`width:${a}px;height:${c}px;left:${(w-a)/2}px;top:${i===4?-d/2:(h-c)/2}px;transform:${t};background:${color};filter:brightness(${l})`});
+  return b;
+}
+function man(parent,shirt,legs,x,z){
+  const m=el("div",{className:"man"},parent),skin="#c98d63";
+  [["limb",-13,-34,12,34,legs],["limb b",1,-34,12,34,legs]].forEach(([c,a,b,w,hh,col])=>box(m,w,hh,12,a,b,col).className=c);
+  box(m,28,34,15,-14,-68,shirt);
+  box(m,10,32,11,-25,-68,shirt).className="limb b";box(m,10,32,11,15,-68,shirt).className="limb";
+  box(m,26,24,24,-13,-93,skin,"•ᴗ•");box(m,28,8,26,-14,-101,"#23150f");
+  if(shirt==="#35558f")box(m,30,44,7,-15,-99,"#23150f").style.transform="translateZ(-16px)";
+  m.place=(a,b,turn=0)=>m.style.transform=`translate3d(${a}px,0,${b}px) rotateY(${turn}deg)`;m.place(x,z);return m;
+}
+const screens=[
+()=>{el("h2",{textContent:D.herName+", find your duo."});
+  const w=el("div",{id:"world"}),land=el("div",{id:"land"},w);el("div",{id:"floor"},land);
+  const her=man(land,"#35558f","#e8e2d6",-100,60),him=man(land,"#1c1c22","#2b4570",75,-40);him.place(75,-40,-25);
+  let x=-100,z=60,joined=false,me=run;const msg=el("p",{textContent:"Use the arrows to walk to Hitansh."}),pad=el("div",{className:"pad"});
+  [["◀",-35,0,-90],["▲",0,-25,180],["▼",0,25,0],["▶",35,0,90]].forEach(([t,dx,dz,turn])=>el("button",{textContent:t,ariaLabel:"Walk "+t,onclick:()=>{play();if(joined)return;
+    x=Math.max(-120,Math.min(120,x+dx));z=Math.max(-90,Math.min(90,z+dz));her.place(x,z,turn);her.classList.remove("walk");void her.offsetWidth;her.classList.add("walk");
+    if(Math.hypot(x-75,z+40)<50){joined=true;her.place(35,-40,20);her.classList.add("hop");him.classList.add("hop");msg.textContent="Duo joined! 💙"}}},pad));
+  el("button",{textContent:"Start quest",className:"opt",onclick:()=>{play();go(1)}})},
+()=>{let q=0,score=0;const box=el("div");
+  const ask=()=>{box.textContent="";const[question,...a]=D.quiz[q];el("h2",{textContent:(q+1)+"/"+D.quiz.length+". "+question},box);const msg=el("p",{},box);let missed=false;
+    shuffle(a).forEach(t=>{const b=el("button",{textContent:t,className:"opt"},box);box.insertBefore(b,msg);b.onclick=()=>{
+      if(t!==a[0]){missed=true;msg.textContent="Not that one. Try again.";b.disabled=true;b.style.opacity=.4;return}
+      if(!missed)score++;
+      if(++q<D.quiz.length)ask();else{box.textContent="";el("h2",{textContent:score+" of "+D.quiz.length+" on the first try"},box);cube("⭐");next()}}})};
+  ask()},
+()=>{title("Catch 15 hearts","Slide your finger to move the basket.");const f=el("div",{id:"field"}),bk=el("span",{id:"basket",textContent:"🧺"},f),score=el("h2",{textContent:"0 / 15"});
+  let bx=50,got=0,last=0,hearts=[],me=run;
+  const move=e=>{const r=f.getBoundingClientRect();bx=Math.max(10,Math.min(90,(e.clientX-r.left)/r.width*100));bk.style.left=bx+"%"};
+  f.onpointerdown=f.onpointermove=move;
+  const tick=t=>{if(run!==me)return;
+    if(t-last>600){last=t;hearts.push({e:el("b",{textContent:"♥"},f),x:15+Math.random()*70,p:0})}
+    hearts=hearts.filter(h=>{h.p+=.008;h.e.style.transform=`translate3d(${h.x/100*f.clientWidth}px,${h.p*(f.clientHeight-60)}px,${(h.p-1)*350}px) rotateY(${h.p*540}deg)`;
+      if(h.p<1)return true;h.e.remove();if(Math.abs(h.x-bx)<17){score.textContent=++got+" / 15"}return false});
+    if(got<15)requestAnimationFrame(tick);else{f.remove();score.textContent="Why collect hearts when you already have mine?";next()}};
+  requestAnimationFrame(tick)},
+()=>{title("Match 6 pairs","Flip two cards that belong together.");const g=el("div",{className:"grid"});let open=[],won=0;
+  shuffle(D.pairs.flatMap((p,i)=>p.map(t=>[t,i]))).forEach(([t,i])=>{const c=el("button",{className:"card"},g);c.innerHTML="<span><i>?</i><em></em></span>";c.querySelector("em").textContent=t;
+    c.onclick=()=>{if(open.length>1||c.classList.contains("up"))return;c.classList.add("up");open.push([c,i]);if(open.length<2)return;
+      const[[a,x],[b,y]]=open;if(x===y){a.classList.add("won");b.classList.add("won");open=[];if(++won===6)next().scrollIntoView()}
+      else setTimeout(()=>{a.classList.remove("up");b.classList.remove("up");open=[]},900)}})},
+()=>{title("Pickup line machine","Pull the lever. No refunds.");const d=el("div",{className:"drum",textContent:"🎰"});let i=0;
+  el("button",{textContent:"Pull the lever",className:"opt",onclick:()=>{d.classList.remove("roll");void d.offsetWidth;d.classList.add("roll");d.textContent=D.pickup[i++%D.pickup.length]}});next()},
+()=>{title("Complaint desk","About my favourite human. Tap to stamp.");let n=0;
+  D.complaints.forEach(t=>el("button",{textContent:t,className:"form",onclick:e=>{if(e.target.classList.contains("ok"))return;e.target.classList.add("ok");if(++n===D.complaints.length)next("Case closed").scrollIntoView()}}))},
+()=>{title("Pack our bucket list","Tap each plan to put it in the bag.");const list=el("div");const bag=el("div",{id:"bag",textContent:"🎒"});let n=0;
+  D.bucket.forEach(t=>el("button",{textContent:t,className:"opt",onclick:e=>{const b=e.target;if(b.disabled)return;b.disabled=true;b.classList.add("fly");setTimeout(()=>{b.style.visibility="hidden";bag.style.transform=`scale(${1+ ++n*.08}) rotateY(${n*360}deg)`;if(n===D.bucket.length)next("Bag packed").scrollIntoView()},600)}},list))},
+()=>{title("Loot crate","Tap it three times.");const c=cube("🎁");let n=0;const b=el("button",{textContent:"Open crate (0/3)",className:"opt"});
+  b.onclick=c.onclick=()=>{if(++n>3)return;c.style.animationDuration=(8/(n*3))+"s";b.textContent="Open crate ("+n+"/3)";if(n===3)setTimeout(()=>go(8),900)}},
+()=>{title("Your love coupon","Scratch the foil.");const card=el("div",{id:"tilt",textContent:D.coupon}),c=el("canvas",{},card);
+  const w=c.width=card.clientWidth,h=c.height=card.clientHeight,x=c.getContext("2d");
+  x.fillStyle="#ff7a66";x.fillRect(0,0,w,h);x.fillStyle="#2b0d08";x.font="bold 22px system-ui";x.textAlign="center";x.fillText("Scratch here",w/2,h/2);x.globalCompositeOperation="destination-out";
+  let down=false,n=0;const done=()=>{c.style.opacity=0;c.style.pointerEvents="none";card.style.transform=""};
+  const rub=e=>{if(!down)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)*w/r.width,py=(e.clientY-r.top)*h/r.height;x.beginPath();x.arc(px,py,24,0,7);x.fill();card.style.transform=`rotateY(${(px/w-.5)*16}deg) rotateX(${(.5-py/h)*16}deg)`;if(++n>45)done()};
+  c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);rub(e)};c.onpointermove=rub;c.onpointerup=()=>{down=false;card.style.transform=""};
+  el("button",{textContent:"Reveal without scratching",className:"opt",onclick:done});const wd=el("div",{id:"world"}),land=el("div",{id:"land"},wd);el("div",{id:"floor"},land);man(land,"#35558f","#e8e2d6",-30,0).classList.add("hop");man(land,"#1c1c22","#2b4570",30,0).classList.add("hop");
+  el("button",{textContent:"Play again",className:"opt",onclick:()=>go(0)})}
+];
+go(0);
+</script></body></html>
